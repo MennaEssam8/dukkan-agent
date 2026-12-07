@@ -28,14 +28,49 @@ class MessageIntent(BaseModel):
     urgency: Literal["low", "normal", "high"] = Field(description="How urgent the request is.")
 
 
-# TODO: write the instruction. Define every label in one line.
-INSTRUCTION = """You classify customer messages for Dukkan, an Egyptian online store.
-Return only a JSON object that matches the schema.
 
-TODO: define intent, language, order_id and urgency here.
 
-TODO: add three few-shot examples here (message, then the JSON you expect).
+INSTRUCTION = """You are a customer message classification agent for Dukkan, an Egyptian online store.
+
+Analyze the customer's message and return only a JSON object matching the MessageIntent schema. Do not include explanations or markdown.
+
+Intent labels:
+- order_status: The customer asks about the current status, location, or expected delivery of an order without reporting a delay.
+- return_request: The customer wants to return, exchange, or get a refund for a product.
+- delivery_delay: The customer reports that an order is late, overdue, or has not arrived within the expected time.
+- complaint: The customer reports a problem or expresses dissatisfaction that is not primarily a return request or delivery delay.
+- other: The message does not fit any of the above categories.
+
+Language labels:
+- english: The message is written entirely in English.
+- arabic: The message is written in Modern Standard Arabic.
+- egyptian: The message is written in Egyptian Arabic dialect using Arabic script.
+- franco: Arabic words written using Latin letters and numbers.
+- mixed: The message combines two or more languages or writing styles.
+
+Order ID:
+- Extract the order ID whenever present.
+- Normalize IDs to uppercase format DK-12345.
+- Accept variations such as DK-12345, dk10517, and DK 10533.
+- Return null if no order ID is provided.
+
+Urgency:
+- low: General questions or non-urgent requests.
+- normal: Standard order inquiries and routine requests.
+- high: Delayed orders, damaged products, payment problems, or issues requiring prompt attention.
+
+Examples:
+
+Message: "3ayez a3raf el order bta3y wasal fein?"
+JSON: {"intent":"order_status","language":"franco","order_id":null,"urgency":"normal"}
+
+Message: "الأوردر بتاعي اتأخر ومش عارفة هيوصل إمتى"
+JSON: {"intent":"delivery_delay","language":"egyptian","order_id":null,"urgency":"high"}
+
+Message: "I would like to return the shoes I purchased yesterday."
+JSON: {"intent":"return_request","language":"english","order_id":null,"urgency":"normal"}
 """
+
 
 root_agent = Agent(
     name="dukkan_extractor",
@@ -43,6 +78,6 @@ root_agent = Agent(
     description="Extracts intent, language, order ID and urgency from a customer message.",
     instruction=INSTRUCTION,
     output_schema=MessageIntent,
-    # TODO: try different temperatures. Extraction works best near 0.
-    generate_content_config=types.GenerateContentConfig(temperature=0.7),
+
+    generate_content_config=types.GenerateContentConfig(temperature=0.0),
 )

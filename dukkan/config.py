@@ -15,7 +15,7 @@ DB_PATH = Path(os.getenv("DUKKAN_DB", DATA_DIR / "orders.db"))
 POLICY_DIR = DATA_DIR / "policies"
 TICKET_DIR = Path(os.getenv("DUKKAN_TICKET_DIR", DATA_DIR / "tickets"))
 
-DEFAULT_MODEL = "gemini-flash-latest"
+DEFAULT_MODEL = "openrouter/qwen/qwen-2.5-72b-instruct"
 
 
 def get_model(env_var: str = "DUKKAN_MODEL"):
